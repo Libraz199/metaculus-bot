@@ -1,0 +1,68 @@
+name: Prova del bot
+
+# Da lanciare a mano (Actions, Prova del bot, Run workflow). Fa una previsione per
+# ogni tipo di domanda nell'area di test di Metaculus, che non conta per i premi,
+# con la stessa configurazione del torneo stagionale. Costa circa 4-5 $.
+on:
+  workflow_dispatch:
+    inputs:
+      pubblica:
+        description: "Pubblica le previsioni sull'area di test (consigliato)"
+        type: boolean
+        default: true
+
+concurrency:
+  group: prova
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Scarica il codice
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Installa uv
+        uses: astral-sh/setup-uv@v10.3.0
+        with:
+          version: "0.13.1"
+          enable-cache: true
+      # forecasting-tools si aggiorna a ogni giro: Metaculus ci mette il codice del
+      # torneo della nuova stagione, così il bot passa da solo alla stagione successiva.
+      - name: Installa le dipendenze
+        run: uv sync --no-dev --upgrade-package forecasting-tools
+      - name: Previsioni
+        env:
+          METACULUS_TOKEN: ${{ secrets.METACULUS_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ASKNEWS_CLIENT_ID: ${{ secrets.ASKNEWS_CLIENT_ID }}
+          ASKNEWS_SECRET: ${{ secrets.ASKNEWS_SECRET }}
+          TORNEO_STAGIONALE: ${{ vars.TORNEO_STAGIONALE }}
+          TORNEO_MINIBENCH: ${{ vars.TORNEO_MINIBENCH }}
+        run: |
+          if [ -z "$METACULUS_TOKEN" ] || [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::warning::Mancano i segreti METACULUS_TOKEN o ANTHROPIC_API_KEY: il bot non parte."
+            exit 0
+          fi
+          uv run --no-sync python bot_claude.py --torneo prova${{ !inputs.pubblica && ' --non-pubblicare' || '' }}
+      - name: Salva la spesa nel repository
+        if: always()
+        run: |
+          git config user.name "metaculus-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stato/
+          if git diff --cached --quiet; then echo "Niente di nuovo da salvare"; exit 0; fi
+          git commit -q -m "Spesa prova: $(date -u '+%Y-%m-%d %H:%M') UTC"
+          for tentativo in 1 2 3; do
+            if git pull -q --rebase --autostash && git push -q; then exit 0; fi
+            sleep $((tentativo * 7))
+          done
+          echo "::error::Non riesco a salvare la spesa"; exit 1
