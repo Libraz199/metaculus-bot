@@ -10,9 +10,9 @@ distingue i bot che vincono:
 
 | Cosa | Come |
 |---|---|
-| Modello di punta che ragiona a lungo | Claude Opus 5.5 e Sonnet 5.5 con ragionamento esteso alto |
+| Modello di punta che ragiona a lungo | Claude Fable 5.2, Opus 5.5 e Sonnet 5.5 con ragionamento esteso alto |
 | Almeno due fonti di ricerca, a più passi | Ricerca web di Claude (fino a 5 ricerche), motore Keenable (gratis), AskNews se disponibile |
-| Più previsioni combinate | 5 previsioni (2 Opus + 3 Sonnet) unite con la mediana |
+| Più previsioni combinate | 5 previsioni (2 Fable + 1 Opus + 2 Sonnet) unite con la mediana: decidono i modelli più forti |
 | Niente estremi | Domande sì/no tra 2% e 98%, nessuna opzione a zero nelle scelte multiple |
 | Tassi di base e segnali di mercato | La ricerca li cerca esplicitamente |
 | Nessuna domanda saltata | Giro ogni 20 minuti, tetto di spesa che rallenta invece di fermarsi |
@@ -21,7 +21,7 @@ distingue i bot che vincono:
 
 I crediti sono 100 $ al mese. Il bot si tiene **80 $ per lo stagionale** e **14 $ per il MiniBench**;
 il resto resta libero (per esempio per il controllore delle spese). Quando il ritmo di spesa supera il
-tetto, il bot alterna la configurazione forte con una più economica (solo Sonnet), così la qualità resta
+tetto, il bot alterna la configurazione forte con una più economica (5 Sonnet), così la qualità resta
 distribuita su tutto il mese. Sotto 1 $ di residuo si ferma fino al mese dopo.
 
 I tetti si cambiano in `configurazione.py`. La spesa reale è nella cartella `stato/`:
@@ -53,7 +53,7 @@ Scheda **Secrets**, New repository secret:
 
 ### 4. Prova
 Scheda **Actions**, **Prova del bot**, **Run workflow**. Fa una previsione per ogni tipo di domanda
-nell'area di test di Metaculus (non conta per i premi) e costa circa 4-5 $. Dura qualche minuto.
+nell'area di test di Metaculus (non conta per i premi) e costa circa 6 $. Dura qualche minuto.
 Le previsioni si vedono su Metaculus passando all'account del bot (dal tuo profilo:
 Settings, My Forecasting Bots, Switch to bot account).
 
@@ -96,10 +96,11 @@ Built on the official Metaculus template bot and `forecasting-tools`.
   signals and what would have to happen for each outcome; (2) Keenable web search results; (3) AskNews news
   summaries when available. The bot never copies the Metaculus community prediction.
 - **Forecasting:** the template's forecasting prompts, run by an ensemble of 5 forecasters
-  (2 × Claude Opus 5.5 and 3 × Claude Sonnet 5.5, all with high adaptive reasoning), aggregated with the
+  (2 × Claude Fable 5.2, 1 × Claude Opus 5.5 and 2 × Claude Sonnet 5.5, all with high adaptive reasoning), aggregated with the
   template's default (median for binary questions).
 - **Post-processing:** binary forecasts are clipped to [2%, 98%]; multiple-choice options get a small floor
   and are renormalized.
 - **Budget control:** a monthly cost cap per tournament; when the projected spend exceeds the cap the bot
-  mixes in a cheaper Sonnet-only configuration instead of skipping questions.
+  mixes in a cheaper Sonnet-only configuration (chosen per run with the probability that keeps
+  the expected monthly spend within the cap) instead of skipping questions.
 - **Automation:** GitHub Actions every 20 minutes; no human in the loop.

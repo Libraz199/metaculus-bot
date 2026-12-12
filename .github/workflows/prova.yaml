@@ -2,7 +2,7 @@ name: Prova del bot
 
 # Da lanciare a mano (Actions, Prova del bot, Run workflow). Fa una previsione per
 # ogni tipo di domanda nell'area di test di Metaculus, che non conta per i premi,
-# con la stessa configurazione del torneo stagionale. Costa circa 4-5 $.
+# con la stessa configurazione del torneo stagionale. Costa circa 6 $.
 on:
   workflow_dispatch:
     inputs:
