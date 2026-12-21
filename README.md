@@ -2,7 +2,7 @@
 
 Bot che partecipa da solo ai tornei per bot di [Metaculus FutureEval](https://www.metaculus.com/futureeval/):
 il **torneo stagionale** (50.000 $ di premi, tre stagioni l'anno) e il **MiniBench** (1.000 $ ogni due
-settimane). Gira gratis su GitHub Actions ogni 20 minuti e usa i crediti API mensili di Claude.
+settimane). Gira gratis su GitHub Actions e controlla ogni 10 minuti e usa i crediti API mensili di Claude.
 
 Parte dal [bot modello ufficiale di Metaculus](https://github.com/Metaculus/metac-bot-template)
 (`main.py`, lasciato com'è) e aggiunge quello che, secondo le analisi di Metaculus sulle stagioni 2025-2026,
@@ -15,7 +15,7 @@ distingue i bot che vincono:
 | Più previsioni combinate | 3 previsioni (Fable + Opus + Sonnet) unite con la mediana: decidono i modelli più forti |
 | Niente estremi | Domande sì/no tra 2% e 98%, nessuna opzione a zero nelle scelte multiple |
 | Tassi di base e segnali di mercato | La ricerca li cerca esplicitamente |
-| Nessuna domanda saltata | Giro ogni 20 minuti, tetto di spesa che rallenta invece di fermarsi |
+| Nessuna domanda saltata | Controllo ogni 10 minuti, tetto di spesa che rallenta invece di fermarsi |
 
 ## Quanto spende
 
@@ -61,7 +61,8 @@ Settings, My Forecasting Bots, Switch to bot account).
 Se la prova è andata bene: **Settings**, **Secrets and variables**, **Actions**, scheda **Variables**,
 New repository variable: nome `BOT_ATTIVO`, valore `si`.
 
-Da quel momento il bot parte ogni 20 minuti. Per fermarlo, cambia `BOT_ATTIVO` in `no`.
+Da quel momento il bot controlla le domande nuove ogni 10 minuti, con giri lunghi quasi 6 ore che si
+fanno ripartire da soli. Per fermarlo, cambia `BOT_ATTIVO` in `no`: si ferma alla fine del giro in corso.
 
 ## Cosa fa da solo
 
@@ -103,4 +104,4 @@ Built on the official Metaculus template bot and `forecasting-tools`.
 - **Budget control:** a monthly cost cap per tournament; when the projected spend exceeds the cap the bot
   mixes in a cheaper Sonnet-only configuration (chosen per run with the probability that keeps
   the expected monthly spend within the cap) instead of skipping questions.
-- **Automation:** GitHub Actions every 20 minutes; no human in the loop.
+- **Automation:** long GitHub Actions runs polling every 10 minutes and re-dispatching themselves; no human in the loop.

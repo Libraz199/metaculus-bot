@@ -1,13 +1,21 @@
 name: Torneo stagionale
 
 # Previsioni sulle domande nuove del torneo stagionale FutureEval (50.000 $).
-# Parte ogni 20 minuti solo se la variabile del repository BOT_ATTIVO vale "si"
+# Ogni giro resta acceso quasi 6 ore e controlla le domande nuove ogni 10 minuti,
+# poi fa ripartire da solo il giro successivo. Il programma orario fa solo da
+# riserva: GitHub lo esegue in modo irregolare, a volte ogni qualche ora.
+# Tutto parte solo se la variabile del repository BOT_ATTIVO vale "si"
 # (Settings, Secrets and variables, Actions, Variables). Per fermare il bot basta
-# cambiarla in "no".
+# cambiarla in "no": il giro in corso arriva alla sua fine (al massimo 6 ore) e non riparte.
 on:
   workflow_dispatch:
+    inputs:
+      catena:
+        description: "Avviato dal giro precedente (lasciare vuoto)"
+        type: boolean
+        default: false
   schedule:
-    - cron: "7,27,47 * * * *"
+    - cron: "7 */2 * * *"
 
 concurrency:
   group: stagionale
@@ -15,12 +23,13 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   previsioni:
-    if: github.event_name == 'workflow_dispatch' || vars.BOT_ATTIVO == 'si'
+    if: vars.BOT_ATTIVO == 'si' || (github.event_name == 'workflow_dispatch' && !inputs.catena)
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 355
     steps:
       - name: Scarica il codice
         uses: actions/checkout@v4
@@ -51,17 +60,21 @@ jobs:
             echo "::warning::Mancano i segreti METACULUS_TOKEN o ANTHROPIC_API_KEY: il bot non parte."
             exit 0
           fi
-          uv run --no-sync python bot_claude.py --torneo stagionale
-      - name: Salva la spesa nel repository
-        if: always()
-        run: |
           git config user.name "metaculus-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add stato/
-          if git diff --cached --quiet; then echo "Niente di nuovo da salvare"; exit 0; fi
-          git commit -q -m "Spesa stagionale: $(date -u '+%Y-%m-%d %H:%M') UTC"
-          for tentativo in 1 2 3; do
-            if git pull -q --rebase --autostash && git push -q; then exit 0; fi
-            sleep $((tentativo * 7))
+          inizio=$(date +%s)
+          while true; do
+            uv run --no-sync python bot_claude.py --torneo stagionale || echo "::warning::Giro con errori"
+            bash .github/salva_stato.sh "stagionale" || true
+            trascorsi=$(( ($(date +%s) - inizio) / 60 ))
+            if [ "$trascorsi" -ge 320 ]; then break; fi
+            sleep 600
           done
-          echo "::error::Non riesco a salvare la spesa"; exit 1
+      - name: Fai ripartire il giro successivo
+        if: always() && vars.BOT_ATTIVO == 'si'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run stagionale.yaml --ref "${{ github.ref_name }}" -f catena=true
+      - name: Salva la spesa nel repository
+        if: always()
+        run: bash .github/salva_stato.sh "stagionale"
