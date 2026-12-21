@@ -46,16 +46,16 @@ def test_scelta_livello(tmp_path):
     quota_forte = sum(s is profilo.forte for s in scelte) / len(scelte)
     giorni = 31 * profilo.domande_attese_al_giorno
     spesa_media = giorni * (quota_forte * profilo.costo_stimato_forte_usd + (1 - quota_forte) * profilo.costo_stimato_risparmio_usd)
-    assert 0.2 < quota_forte < 0.95
+    assert 0.3 < quota_forte < 0.95
     assert spesa_media == pytest.approx(profilo.tetto_mensile_usd, rel=0.05)
 
     # Speso tanto a metà mese: solo risparmio.
-    registro.aggiungi(date(2026, 12, 15), "forte", 70.0, domande=70, errori=0)
+    registro.aggiungi(date(2026, 12, 15), "forte", 50.0, domande=50, errori=0)
     scelta = scegli_livello(registro, profilo, date(2026, 12, 15), random.Random(1))
     assert scelta.livello is profilo.risparmio
 
     # Tetto raggiunto: fermo.
-    registro.aggiungi(date(2026, 12, 20), "risparmio", 9.5, domande=20, errori=0)
+    registro.aggiungi(date(2026, 12, 20), "risparmio", 7.5, domande=20, errori=0)
     scelta = scegli_livello(registro, profilo, date(2026, 12, 20))
     assert scelta.livello is None
 

@@ -162,7 +162,7 @@ def test_giro_completo_su_tutti_i_tipi_di_domanda(domande, keenable_finto):
     assert len(keenable_finto) == 5  # seconda fonte usata per ogni domanda
 
     per_tipo = {type(r.question).__name__: r for r in rapporti}
-    # Mediana di 0.25, 0.25 (Fable), 0.30 (Opus), 0.40, 0.40 (Sonnet)
+    # Mediana di 0.25 (Fable), 0.30 (Opus), 0.40 (Sonnet)
     assert per_tipo["BinaryQuestion"].prediction == pytest.approx(0.30)
     opzioni = per_tipo["MultipleChoiceQuestion"].prediction.predicted_options
     assert sum(o.probability for o in opzioni) == pytest.approx(1.0)
@@ -172,9 +172,9 @@ def test_giro_completo_su_tutti_i_tipi_di_domanda(domande, keenable_finto):
         valori = [p.percentile for p in cdf]
         assert valori == sorted(valori), tipo
 
-    # Ogni domanda: 2 previsioni con Fable, 1 con Opus e 2 con Sonnet, tutte con ragionamento esteso.
+    # Ogni domanda: una previsione con Fable, una con Opus e una con Sonnet, con ragionamento esteso.
     assert claude.previsioni_per_modello() == {
-        "claude-fable-5-2": 10, "claude-opus-5-5": 5, "claude-sonnet-5-5": 10,
+        "claude-fable-5-2": 5, "claude-opus-5-5": 5, "claude-sonnet-5-5": 5,
     }
     previsioni = [c for c in claude.richieste if "thinking" in c and not c.get("tools")]
     assert all(c["thinking"]["type"] == "adaptive" for c in previsioni)

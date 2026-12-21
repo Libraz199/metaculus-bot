@@ -63,8 +63,8 @@ class Profilo:
 
 # --- Torneo stagionale: 50.000 $ di premi, ~350 domande a stagione -------------
 # Qui si concentra la spesa: è dove ci sono i premi veri (circa 140 $ per domanda).
-# Le 5 previsioni si uniscono con la mediana, cioè conta il valore di mezzo: con 3
-# previsori su 5 tra Fable e Opus, sono i modelli più forti a decidere.
+# Le 3 previsioni si uniscono con la mediana, cioè conta il valore di mezzo: con
+# Fable e Opus su 3, sono i modelli più forti a decidere.
 STAGIONALE_FORTE = Livello(
     nome="forte",
     modello_ricerca=SONNET,
@@ -72,9 +72,7 @@ STAGIONALE_FORTE = Livello(
     ricerche_web="medium",
     previsori=(
         Previsore(FABLE, "high"),
-        Previsore(FABLE, "high"),
         Previsore(OPUS, "high"),
-        Previsore(SONNET, "high"),
         Previsore(SONNET, "high"),
     ),
 )
@@ -83,7 +81,7 @@ STAGIONALE_RISPARMIO = Livello(
     modello_ricerca=SONNET,
     ragionamento_ricerca=None,
     ricerche_web="medium",
-    previsori=tuple(Previsore(SONNET, "medium", 16000) for _ in range(5)),
+    previsori=tuple(Previsore(SONNET, "medium", 16000) for _ in range(3)),
 )
 
 # --- MiniBench: 1.000 $ ogni due settimane, ~60 domande per turno --------------
@@ -108,8 +106,8 @@ PROFILI: dict[str, Profilo] = {
         descrizione="Torneo stagionale FutureEval",
         tetto_mensile_usd=58.0,
         domande_attese_al_giorno=3.5,
-        costo_stimato_forte_usd=1.20,
-        costo_stimato_risparmio_usd=0.45,
+        costo_stimato_forte_usd=0.80,
+        costo_stimato_risparmio_usd=0.30,
         forte=STAGIONALE_FORTE,
         risparmio=STAGIONALE_RISPARMIO,
     ),
@@ -128,8 +126,8 @@ PROFILI: dict[str, Profilo] = {
         descrizione="Prova sull'area di test (bot-testing-area)",
         tetto_mensile_usd=10.0,
         domande_attese_al_giorno=0.0,
-        costo_stimato_forte_usd=1.20,
-        costo_stimato_risparmio_usd=1.20,
+        costo_stimato_forte_usd=0.80,
+        costo_stimato_risparmio_usd=0.80,
         forte=STAGIONALE_FORTE,
         risparmio=STAGIONALE_FORTE,
         salta_domande_gia_previste=False,
