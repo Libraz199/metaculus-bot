@@ -19,8 +19,8 @@ distingue i bot che vincono:
 
 ## Quanto spende
 
-I crediti sono 100 $ al mese. Il bot si tiene **80 $ per lo stagionale** e **14 $ per il MiniBench**;
-il resto resta libero (per esempio per il controllore delle spese). Quando il ritmo di spesa supera il
+La chiave del bot sta in un workspace della Console con limite di **70 $ al mese**; il bot si tiene
+**58 $ per lo stagionale** e **10 $ per il MiniBench**, così non tocca mai quel limite. Quando il ritmo di spesa supera il
 tetto, il bot alterna la configurazione forte con una più economica (5 Sonnet), così la qualità resta
 distribuita su tutto il mese. Sotto 1 $ di residuo si ferma fino al mese dopo.
 
@@ -37,8 +37,8 @@ I tetti si cambiano in `configurazione.py`. La spesa reale è nella cartella `st
 ### 2. Chiave API di Claude
 1. Nella Console Anthropic (<https://console.anthropic.com>), nell'organizzazione con i crediti mensili:
    **API keys**, Create key, nome `metaculus-bot`.
-2. Nei limiti di spesa dell'organizzazione metti **100 $ al mese**: così non si spende mai oltre i crediti.
-   Se avevi messo 5 $ per il controllore delle spese, il bot si fermerebbe subito.
+2. Crea prima un workspace `metaculus-bot` (Settings, Workspaces) con limite di spesa di **70 $ al mese**
+   e crea la chiave dentro quel workspace: così gli altri usi dei crediti restano separati.
 
 ### 3. Segreti su GitHub
 In questo repository: **Settings**, **Secrets and variables**, **Actions**.

@@ -58,8 +58,8 @@ class Profilo:
     solo_un_tipo_per_domanda: bool = False
 
 
-# Budget: i crediti API sono 100 $ al mese. Stagionale 80 + MiniBench 14 = 94 $,
-# il resto resta per il controllore delle spese e come margine.
+# Budget: la chiave del bot sta in un workspace della Console con limite di 70 $ al mese.
+# Stagionale 58 + MiniBench 10 = 68 $, sotto il limite con 2 $ di margine.
 
 # --- Torneo stagionale: 50.000 $ di premi, ~350 domande a stagione -------------
 # Qui si concentra la spesa: è dove ci sono i premi veri (circa 140 $ per domanda).
@@ -106,7 +106,7 @@ MINIBENCH_RISPARMIO = Livello(
 PROFILI: dict[str, Profilo] = {
     "stagionale": Profilo(
         descrizione="Torneo stagionale FutureEval",
-        tetto_mensile_usd=80.0,
+        tetto_mensile_usd=58.0,
         domande_attese_al_giorno=3.5,
         costo_stimato_forte_usd=1.20,
         costo_stimato_risparmio_usd=0.45,
@@ -115,7 +115,7 @@ PROFILI: dict[str, Profilo] = {
     ),
     "minibench": Profilo(
         descrizione="MiniBench",
-        tetto_mensile_usd=14.0,
+        tetto_mensile_usd=10.0,
         domande_attese_al_giorno=4.5,
         costo_stimato_forte_usd=0.15,
         costo_stimato_risparmio_usd=0.04,
