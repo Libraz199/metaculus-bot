@@ -1,0 +1,18 @@
+{
+  "profilo": "prova",
+  "mesi": {
+    "2026-12": {
+      "usd": 1.5146,
+      "domande": 5,
+      "errori": 0,
+      "giri": 1,
+      "per_livello": {
+        "forte": {
+          "usd": 1.5146,
+          "domande": 5
+        }
+      }
+    }
+  },
+  "ultimo_aggiornamento": "2026-12-21T08:28:59+00:00"
+}
