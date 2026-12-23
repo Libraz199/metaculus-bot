@@ -2,17 +2,17 @@
   "profilo": "stagionale",
   "mesi": {
     "2026-12": {
-      "usd": 1.9238,
-      "domande": 5,
+      "usd": 2.3423,
+      "domande": 6,
       "errori": 1,
-      "giri": 7,
+      "giri": 8,
       "per_livello": {
         "forte": {
-          "usd": 1.9238,
-          "domande": 5
+          "usd": 2.3423,
+          "domande": 6
         }
       }
     }
   },
-  "ultimo_aggiornamento": "2026-12-23T00:08:28+00:00"
+  "ultimo_aggiornamento": "2026-12-23T00:19:45+00:00"
 }
