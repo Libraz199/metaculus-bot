@@ -20,14 +20,24 @@ for numero in DOMANDE:
     post = requests.get(f"{API}/posts/{numero}/", headers=testata, timeout=60)
     domanda = (post.json().get("question") or {}) if post.ok else {}
     mie = domanda.get("my_forecasts") or {}
-    commenti = requests.get(
-        f"{API}/comments/",
-        params={"post": numero, "author": io.get("id"), "is_private": "true", "limit": 5},
-        headers=testata,
-        timeout=60,
-    )
-    quanti = len(commenti.json().get("results", [])) if commenti.ok else commenti.status_code
+    quanti = {}
+    for nome, extra in {
+        "privati": {"is_private": "true"},
+        "pubblici": {"is_private": "false"},
+        "tutti": {},
+    }.items():
+        commenti = requests.get(
+            f"{API}/comments/",
+            params={"post": numero, "limit": 100, "sort": "-created_at", **extra},
+            headers=testata,
+            timeout=60,
+        )
+        quanti[nome] = (
+            sum(c["author"]["id"] == io["id"] for c in commenti.json().get("results", []))
+            if commenti.ok
+            else f"errore {commenti.status_code}"
+        )
     print(
         f"Domanda {numero}: stato {domanda.get('status')}, risolta {domanda.get('resolution') is not None}, "
-        f"previsioni mie {len(mie.get('history') or [])}, commenti privati miei {quanti}"
+        f"previsioni mie {len(mie.get('history') or [])}, commenti miei {quanti}"
     )
