@@ -1,0 +1,23 @@
+name: Controllo account
+
+# Da lanciare a mano: dice a quale account Metaculus appartiene il token e se le
+# previsioni risultano pubblicate. Sola lettura, non costa nulla.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  controllo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q requests
+      - env:
+          METACULUS_TOKEN: ${{ secrets.METACULUS_TOKEN }}
+        run: python controllo_account.py
