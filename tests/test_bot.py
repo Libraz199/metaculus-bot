@@ -281,10 +281,37 @@ def test_main_si_ferma_senza_chiavi(monkeypatch):
     assert bot_claude.main(["--torneo", "stagionale"]) == 2
 
 
-def test_id_torneo_si_puo_forzare(monkeypatch):
-    monkeypatch.setenv("TORNEO_STAGIONALE", "spring-futureeval-2027")
-    assert bot_claude.id_del_torneo("stagionale") == "spring-futureeval-2027"
-    monkeypatch.setenv("TORNEO_STAGIONALE", "")
+def test_tornei_seguiti(monkeypatch):
     from forecasting_tools import MetaculusClient
-    assert bot_claude.id_del_torneo("stagionale") == MetaculusClient.CURRENT_AI_COMPETITION_ID
-    assert bot_claude.id_del_torneo("prova") == "bot-testing-area"
+
+    monkeypatch.delenv("TORNEO_STAGIONALE", raising=False)
+    tornei = bot_claude.id_dei_tornei("stagionale")
+    assert MetaculusClient.CURRENT_AI_COMPETITION_ID in tornei
+    assert MetaculusClient.FE_SPRING_2027_ID in tornei
+    monkeypatch.setenv("TORNEO_STAGIONALE", "forzato")
+    assert bot_claude.id_dei_tornei("stagionale") == ["forzato"]
+    assert bot_claude.id_dei_tornei("prova") == ["bot-testing-area"]
+
+
+def test_un_torneo_guasto_non_ferma_gli_altri(domande, keenable_finto, monkeypatch):
+    from forecasting_tools import MetaculusClient
+
+    monkeypatch.setattr(bot_claude, "id_dei_tornei", lambda t: ["guasto", "buono", "doppione"])
+
+    def leggi(self, torneo):
+        if torneo == "guasto":
+            raise RuntimeError("404")
+        return domande
+
+    monkeypatch.setattr(MetaculusClient, "get_all_open_questions_from_tournament", leggi)
+    bot = _crea_bot(ContatoreCosti().installa())
+    with respx.mock() as router:
+        router.post("https://api.anthropic.com/v1/messages").side_effect = FintoClaude()
+        rapporti = asyncio.run(bot_claude.esegui(bot, cfg.PROFILI["stagionale"], "stagionale"))
+    assert len(rapporti) == len(domande)
+    assert all(isinstance(r, ForecastReport) for r in rapporti)
+
+
+def test_le_previsioni_su_domande_gia_decise_non_si_scartano():
+    bot = _crea_bot(ContatoreCosti())
+    assert "always return it" in bot._create_resolved_question_parsing_message()

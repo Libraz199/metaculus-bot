@@ -189,6 +189,17 @@ class BotClaude(FallTemplateBot2026):
             predictions=valid_predictions,
         )
 
+    def _create_resolved_question_parsing_message(self) -> str:
+        """
+        Il modello di Metaculus scarta le previsioni che danno la domanda per già decisa.
+        Qui si tengono: sono spesso le più facili, e i limiti agli estremi proteggono
+        dagli errori (il 22/12/2026 quella regola ha fatto fallire un giro).
+        """
+        return (
+            "- If the text gives a final forecast, always return it, even when the text "
+            "says that the outcome already looks decided."
+        )
+
     # ------------------------------------------------------------------ ricerca
 
     def _controlla_budget(self) -> None:
@@ -313,12 +324,25 @@ def limita_estremi(aggregato: Any, question: MetaculusQuestion) -> Any:
 # ---------------------------------------------------------------------- avvio
 
 
-def id_del_torneo(torneo: str) -> int | str:
+def id_dei_tornei(torneo: str) -> list[int | str]:
+    """
+    I tornei da seguire. Per lo stagionale: quello in corso secondo la libreria più le
+    due stagioni più recenti che conosce, così a cavallo di due stagioni non si perde
+    nessuna domanda e il passaggio avviene da solo.
+    """
     if torneo == "stagionale":
-        return os.getenv("TORNEO_STAGIONALE") or MetaculusClient.CURRENT_AI_COMPETITION_ID
+        forzato = os.getenv("TORNEO_STAGIONALE")
+        if forzato:
+            return [forzato]
+        stagioni = sorted(
+            valore
+            for nome, valore in vars(MetaculusClient).items()
+            if nome.startswith("FE_") and nome.endswith("_ID") and isinstance(valore, int)
+        )
+        return list(dict.fromkeys([MetaculusClient.CURRENT_AI_COMPETITION_ID, *stagioni[-2:]]))
     if torneo == "minibench":
-        return os.getenv("TORNEO_MINIBENCH") or MetaculusClient.CURRENT_MINIBENCH_ID
-    return "bot-testing-area"
+        return [os.getenv("TORNEO_MINIBENCH") or MetaculusClient.CURRENT_MINIBENCH_ID]
+    return ["bot-testing-area"]
 
 
 def una_per_tipo(domande: Sequence[MetaculusQuestion], massimo: int) -> list[MetaculusQuestion]:
@@ -330,17 +354,26 @@ def una_per_tipo(domande: Sequence[MetaculusQuestion], massimo: int) -> list[Met
 
 
 async def esegui(bot: BotClaude, profilo: cfg.Profilo, torneo: str) -> list:
-    id_torneo = id_del_torneo(torneo)
-    logger.info(f"Torneo: {id_torneo}")
-    if profilo.solo_un_tipo_per_domanda or profilo.max_domande_per_giro:
-        domande = bot.metaculus_client.get_all_open_questions_from_tournament(id_torneo)
-        if profilo.solo_un_tipo_per_domanda:
-            domande = una_per_tipo(domande, profilo.max_domande_per_giro or 6)
-        elif profilo.max_domande_per_giro:
-            domande = list(domande)[: profilo.max_domande_per_giro]
-        rapporti = await bot.forecast_questions(domande, return_exceptions=True)
-    else:
-        rapporti = await bot.forecast_on_tournament(id_torneo, return_exceptions=True)
+    domande: list[MetaculusQuestion] = []
+    problemi: list[Exception] = []
+    tornei = id_dei_tornei(torneo)
+    for id_torneo in tornei:
+        logger.info(f"Torneo: {id_torneo}")
+        try:
+            trovate = bot.metaculus_client.get_all_open_questions_from_tournament(id_torneo)
+        except Exception as errore:  # un torneo irraggiungibile non deve fermare gli altri
+            logger.warning(f"Torneo {id_torneo} non leggibile: {errore!r}")
+            problemi.append(errore)
+            continue
+        gia_viste = {d.id_of_question for d in domande}
+        domande.extend(d for d in trovate if d.id_of_question not in gia_viste)
+    if len(problemi) == len(tornei):
+        raise problemi[0]
+    if profilo.solo_un_tipo_per_domanda:
+        domande = una_per_tipo(domande, profilo.max_domande_per_giro or 6)
+    elif profilo.max_domande_per_giro:
+        domande = domande[: profilo.max_domande_per_giro]
+    rapporti = await bot.forecast_questions(domande, return_exceptions=True)
     # litellm registra il costo di ogni chiamata un attimo dopo la risposta:
     # si aspetta che finisca, così la spesa del giro è completa.
     await asyncio.sleep(2)

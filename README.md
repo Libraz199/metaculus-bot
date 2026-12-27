@@ -66,9 +66,9 @@ fanno ripartire da soli. Per fermarlo, cambia `BOT_ATTIVO` in `no`: si ferma all
 
 ## Cosa fa da solo
 
-- **Cambio di stagione:** a ogni giro installa l'ultima versione di `forecasting-tools`, in cui Metaculus
-  aggiorna il codice del torneo in corso. Se a inizio stagione non cambiasse, si può forzare con la
-  variabile `TORNEO_STAGIONALE` (per esempio `spring-futureeval-2027`).
+- **Cambio di stagione:** a ogni giro installa l'ultima versione di `forecasting-tools`, che contiene i codici
+  dei tornei, e segue insieme la stagione in corso e quella successiva. La variabile `TORNEO_STAGIONALE`
+  serve solo per forzare un torneo diverso.
 - **Avvisi:** se un giro fallisce del tutto, GitHub manda un'email.
 - **Regola da rispettare:** non si possono guardare le previsioni sulle domande aperte e correggere il bot
   di conseguenza ("human in the loop"). Il bot si migliora solo tra una stagione e l'altra.
