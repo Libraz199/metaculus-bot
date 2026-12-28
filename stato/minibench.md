@@ -1,7 +1,7 @@
 # MiniBench
 
-Tetto mensile: 10 $. Ultimo aggiornamento: 2026-12-28T15:40:02+00:00 (UTC).
+Tetto mensile: 10 $. Ultimo aggiornamento: 2026-12-28T17:53:07+00:00 (UTC).
 
 | Mese | Spesa | Domande previste | Costo medio | Errori | Giri |
 |---|---|---|---|---|---|
-| 2026-12 | 4.13 $ | 33 | 0.13 $ | 0 | 30 |
+| 2026-12 | 4.25 $ | 34 | 0.13 $ | 0 | 31 |
