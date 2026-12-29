@@ -2,17 +2,17 @@
   "profilo": "minibench",
   "mesi": {
     "2026-12": {
-      "usd": 6.9303,
-      "domande": 56,
+      "usd": 7.0571,
+      "domande": 57,
       "errori": 0,
-      "giri": 51,
+      "giri": 52,
       "per_livello": {
         "forte": {
-          "usd": 6.9303,
-          "domande": 56
+          "usd": 7.0571,
+          "domande": 57
         }
       }
     }
   },
-  "ultimo_aggiornamento": "2026-12-29T10:51:37+00:00"
+  "ultimo_aggiornamento": "2026-12-29T11:33:12+00:00"
 }
