@@ -59,7 +59,7 @@ class Profilo:
 
 
 # Budget: la chiave del bot sta in un workspace della Console con limite di 70 $ al mese.
-# Stagionale 58 + MiniBench 10 = 68 $, sotto il limite con 2 $ di margine.
+# Stagionale 48 + MiniBench 20 = 68 $, sotto il limite con 2 $ di margine.
 
 # --- Torneo stagionale: 50.000 $ di premi, ~350 domande a stagione -------------
 # Qui si concentra la spesa: è dove ci sono i premi veri (circa 140 $ per domanda).
@@ -101,21 +101,22 @@ MINIBENCH_RISPARMIO = Livello(
     previsori=tuple(Previsore(HAIKU, None, 8000) for _ in range(3)),
 )
 
+# Costi stimati aggiornati ai valori misurati a dicembre 2026.
 PROFILI: dict[str, Profilo] = {
     "stagionale": Profilo(
         descrizione="Torneo stagionale FutureEval",
-        tetto_mensile_usd=58.0,
+        tetto_mensile_usd=48.0,
         domande_attese_al_giorno=3.5,
-        costo_stimato_forte_usd=0.80,
-        costo_stimato_risparmio_usd=0.30,
+        costo_stimato_forte_usd=0.35,
+        costo_stimato_risparmio_usd=0.20,
         forte=STAGIONALE_FORTE,
         risparmio=STAGIONALE_RISPARMIO,
     ),
     "minibench": Profilo(
         descrizione="MiniBench",
-        tetto_mensile_usd=10.0,
+        tetto_mensile_usd=20.0,
         domande_attese_al_giorno=4.5,
-        costo_stimato_forte_usd=0.15,
+        costo_stimato_forte_usd=0.13,
         costo_stimato_risparmio_usd=0.04,
         forte=MINIBENCH_FORTE,
         risparmio=MINIBENCH_RISPARMIO,

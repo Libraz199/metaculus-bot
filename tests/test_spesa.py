@@ -31,8 +31,16 @@ def test_costo_medio_usa_il_mese_prima_a_gennaio(tmp_path):
 
 def test_scelta_livello(tmp_path):
     import random
+    from dataclasses import replace
 
-    profilo = cfg.PROFILI["stagionale"]
+    # Cifre fisse, così il test non dipende dai tetti e dai costi configurati.
+    profilo = replace(
+        cfg.PROFILI["stagionale"],
+        tetto_mensile_usd=58.0,
+        domande_attese_al_giorno=3.5,
+        costo_stimato_forte_usd=0.80,
+        costo_stimato_risparmio_usd=0.30,
+    )
     registro = Registro(tmp_path / "s.json", "stagionale")
 
     # Fine mese e niente speso: il budget basta per il forte.
@@ -58,6 +66,10 @@ def test_scelta_livello(tmp_path):
     registro.aggiungi(date(2026, 12, 20), "risparmio", 7.5, domande=20, errori=0)
     scelta = scegli_livello(registro, profilo, date(2026, 12, 20))
     assert scelta.livello is None
+
+
+def test_i_tetti_stanno_nel_limite_di_70_dollari():
+    assert sum(cfg.PROFILI[t].tetto_mensile_usd for t in ("stagionale", "minibench")) <= 70
 
 
 def test_contatore_conta_una_volta_sola_ogni_chiamata():

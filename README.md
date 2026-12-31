@@ -20,7 +20,7 @@ distingue i bot che vincono:
 ## Quanto spende
 
 La chiave del bot sta in un workspace della Console con limite di **70 $ al mese**; il bot si tiene
-**58 $ per lo stagionale** e **10 $ per il MiniBench**, così non tocca mai quel limite. Quando il ritmo di spesa supera il
+**48 $ per lo stagionale** e **20 $ per il MiniBench**, così non tocca mai quel limite. Quando il ritmo di spesa supera il
 tetto, il bot alterna la configurazione forte con una più economica (3 Sonnet), così la qualità resta
 distribuita su tutto il mese. Sotto 1 $ di residuo si ferma fino al mese dopo.
 
