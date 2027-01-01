@@ -12,7 +12,19 @@
           "domande": 60
         }
       }
+    },
+    "2027-01": {
+      "usd": 0.0,
+      "domande": 0,
+      "errori": 0,
+      "giri": 1,
+      "per_livello": {
+        "forte": {
+          "usd": 0.0,
+          "domande": 0
+        }
+      }
     }
   },
-  "ultimo_aggiornamento": "2026-12-29T17:22:15+00:00"
+  "ultimo_aggiornamento": "2027-01-01T00:04:03+00:00"
 }
